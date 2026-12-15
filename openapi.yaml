@@ -1,0 +1,103 @@
+openapi: 3.1.0
+info:
+  title: API de Práctica de Desembolsos
+  version: 1.0.0
+  description: Ejemplo completo de OpenAPI 3.1 con endpoints, webhooks y componentes reutilizables.
+  contact:
+    name: Equipo de BICENTENARIO
+    email: cesariverarivas@gmail.com
+
+paths:
+  /disbursements:
+    post:
+      summary: Registrar un nuevo desembolso
+      description: Crea una solicitud de desembolso hacia una cuenta destino.
+      operationId: createDisbursement
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DisbursementRequest'
+      responses:
+        '201':
+          description: Desembolso creado exitosamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DisbursementResponse'
+        '400':
+          description: Datos de entrada inválidos
+
+  /disbursements/{transactionCode}:
+    get:
+      summary: Consultar estado de desembolso
+      operationId: getDisbursementByCode
+      parameters:
+        - name: transactionCode
+          in: path
+          required: true
+          description: Código único de la transacción
+          schema:
+            type: string
+            example: TRX-987654
+      responses:
+        '200':
+          description: Detalle del desembolso encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DisbursementResponse'
+        '404':
+          description: Transacción no encontrada
+
+webhooks:
+  disbursementStatusUpdated:
+    post:
+      summary: Notificación de cambio de estado
+      description: Evento enviado automáticamente cuando un desembolso se completa o se cancela.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DisbursementResponse'
+      responses:
+        '200':
+          description: Notificación recibida correctamente por el cliente
+
+components:
+  schemas:
+    DisbursementRequest:
+      type: object
+      required:
+        - destinationAccount
+        - amount
+      properties:
+        destinationAccount:
+          type: string
+          description: Número de cuenta destino
+          example: "001-234567-89"
+        amount:
+          type: number
+          format: double
+          minimum: 1
+          example: 1500.50
+
+    DisbursementResponse:
+      type: object
+      properties:
+        transactionCode:
+          type: string
+          example: TRX-987654
+        status:
+          type: string
+          enum:
+            - PENDING
+            - COMPLETED
+            - CANCELLED
+          example: COMPLETED
+        processedAt:
+          type: string
+          format: date-time
+          example: "2026-12-14T21:25:00Z"
