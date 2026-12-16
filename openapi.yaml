@@ -8,9 +8,31 @@ info:
     email: cesariverarivas@gmail.com
 
 paths:
+  /LoginByUserName:
+    post:
+      summary: Iniciar sesión con nombre de usuario
+      description: Permite a un usuario autenticarse utilizando su nombre de usuario y contraseña.
+      operationId: loginByUsername
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginByUserNameRequest'
+      responses:
+        '200':
+          description: Inicio de sesión exitoso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginByUserNameResponse'
+        '401':
+          description: Credenciales inválidas
   /disbursements:
     post:
       summary: Registrar un nuevo desembolso
+      security:
+        - BearerAuth: []
       description: Crea una solicitud de desembolso hacia una cuenta destino.
       operationId: createDisbursement
       requestBody:
@@ -32,6 +54,8 @@ paths:
   /disbursements/{transactionCode}:
     get:
       summary: Consultar estado de desembolso
+      security:
+        - BearerAuth: []
       operationId: getDisbursementByCode
       parameters:
         - name: transactionCode
@@ -67,7 +91,38 @@ webhooks:
           description: Notificación recibida correctamente por el cliente
 
 components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
   schemas:
+    LoginByUserNameRequest:
+      type: object
+      required:
+        - username
+        - password
+      properties:
+        username:
+          type: string
+          description: Nombre de usuario del cliente
+          example: "usuario123"
+        password:
+          type: string
+          format: password
+          description: Contraseña del cliente
+          example: "contraseñaSegura"
+    LoginByUserNameResponse:
+      type: object
+      properties:
+        accessToken:
+          type: string
+          description: Token JWT para autenticación futura
+          example: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c"
+        refreshToken:
+          type: string
+          description: Token para refrescar el accessToken
+          example: "dGhpc2lzYXJlZnJlc2h0b2tlbg=="
     DisbursementRequest:
       type: object
       required:
